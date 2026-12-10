@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and configurable external integration preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "backendUrl": { "type": "string" },
+        "instagramHandle": { "type": "string" },
+        "instagramConnected": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "instagramConnected", "createdAt", "updatedAt"]
+    },
+    "AssistantMessage": {
+      "title": "AssistantMessage",
+      "description": "Hindi/English personal assistant conversation turn",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "text": { "type": "string" },
+        "language": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "text", "language", "createdAt"]
+    },
+    "VideoJob": {
+      "title": "VideoJob",
+      "description": "AI Video Production Reel pipeline job",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "prompt": { "type": "string" },
+        "aspectRatio": { "type": "string", "enum": ["9:16"] },
+        "durationSec": { "type": "integer" },
+        "resolution": { "type": "string", "enum": ["1080p", "4K"] },
+        "mode": { "type": "string", "enum": ["AUTO", "REVIEW"] },
+        "status": { "type": "string", "enum": ["ANALYZING", "REVIEW_PENDING", "DISPATCHED", "COMPLETED", "FAILED", "PROVIDER_UNAVAILABLE"] },
+        "hindiScript": { "type": "string" },
+        "scenesSummary": { "type": "string" },
+        "audioCue": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "batchId", "prompt", "aspectRatio", "durationSec", "resolution", "mode", "status", "createdAt", "updatedAt"]
+    },
+    "ContentCalendarItem": {
+      "title": "ContentCalendarItem",
+      "description": "Instagram Reels/Post content calendar item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "hook": { "type": "string" },
+        "script": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "string" },
+        "scheduledIso": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "SCHEDULED", "PUBLISHED", "API_UNAVAILABLE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "hook", "caption", "hashtags", "scheduledIso", "status", "createdAt", "updatedAt"]
+    },
+    "ResearchReport": {
+      "title": "ResearchReport",
+      "description": "Structured AI research and problem-solving report",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topic": { "type": "string" },
+        "executiveSummary": { "type": "string" },
+        "findings": { "type": "string" },
+        "actionPlan": { "type": "string" },
+        "citations": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "topic", "executiveSummary", "findings", "actionPlan", "citations", "createdAt"]
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "User-approved personal or business financial ledger entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["PERSONAL", "BUSINESS"] },
+        "txType": { "type": "string", "enum": ["INCOME", "EXPENSE"] },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "note": { "type": "string" },
+        "entryDate": { "type": "string" },
+        "approvedByUser": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountType", "txType", "category", "amount", "entryDate", "approvedByUser", "createdAt", "updatedAt"]
+    },
+    "AutomationTask": {
+      "title": "AutomationTask",
+      "description": "Scheduled background reminder or automation task",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "scheduledEpochMs": { "type": "integer" },
+        "repeatDaily": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "lastStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "scheduledEpochMs", "repeatDaily", "enabled", "lastStatus", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security audit event log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "team": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "team", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document isolated per authenticated UID"
+    },
+    "/users/{userId}/assistant_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AssistantMessage" },
+      "description": "Personal assistant message history"
+    },
+    "/users/{userId}/video_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/VideoJob" },
+      "description": "AI Video Production Reel pipeline jobs"
+    },
+    "/users/{userId}/content_calendar/{itemId}": {
+      "schema": { "$ref": "#/entities/ContentCalendarItem" },
+      "description": "Instagram content calendar items"
+    },
+    "/users/{userId}/research_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResearchReport" },
+      "description": "Saved AI research reports"
+    },
+    "/users/{userId}/finance_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinanceTransaction" },
+      "description": "User-approved financial transactions"
+    },
+    "/users/{userId}/automation_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AutomationTask" },
+      "description": "Scheduled automation reminders and tasks"
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Security audit trail"
+    }
+  }
+}

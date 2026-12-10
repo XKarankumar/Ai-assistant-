@@ -1,0 +1,6 @@
+{
+  "name": "AITrendPilot",
+  "description": "OnePlus-themed AI Assistant with multi-agent teams, Hindi voice/text Personal Assistant, AI Reel Video Production, Instagram tools, Research, Finance ledger, and Automation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+        (!('backendUrl' in data) || (data.backendUrl is string && data.backendUrl.size() <= 500)) &&
+        (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() <= 80)) &&
+        data.instagramConnected is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAssistantMessage(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.role in ['USER', 'MODEL'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 12000 &&
+        data.language is string && data.language.size() >= 2 && data.language.size() <= 16 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidVideoJob(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.batchId is string && data.batchId.size() >= 1 && data.batchId.size() <= 128 &&
+        data.prompt is string && data.prompt.size() >= 3 && data.prompt.size() <= 2000 &&
+        data.aspectRatio == '9:16' &&
+        data.durationSec in [7, 15, 30, 60] &&
+        data.resolution in ['1080p', '4K'] &&
+        data.mode in ['AUTO', 'REVIEW'] &&
+        data.status in ['ANALYZING', 'REVIEW_PENDING', 'DISPATCHED', 'COMPLETED', 'FAILED', 'PROVIDER_UNAVAILABLE'] &&
+        (!('hindiScript' in data) || (data.hindiScript is string && data.hindiScript.size() <= 10000)) &&
+        (!('scenesSummary' in data) || (data.scenesSummary is string && data.scenesSummary.size() <= 10000)) &&
+        (!('audioCue' in data) || (data.audioCue is string && data.audioCue.size() <= 2000)) &&
+        (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 1000)) &&
+        (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 2000)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCalendarItem(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.hook is string && data.hook.size() <= 1000 &&
+        (!('script' in data) || (data.script is string && data.script.size() <= 8000)) &&
+        data.caption is string && data.caption.size() <= 4000 &&
+        data.hashtags is string && data.hashtags.size() <= 1500 &&
+        data.scheduledIso is string && data.scheduledIso.size() >= 4 && data.scheduledIso.size() <= 64 &&
+        data.status in ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'API_UNAVAILABLE'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidResearchReport(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 500 &&
+        data.executiveSummary is string && data.executiveSummary.size() >= 1 && data.executiveSummary.size() <= 6000 &&
+        data.findings is string && data.findings.size() >= 1 && data.findings.size() <= 12000 &&
+        data.actionPlan is string && data.actionPlan.size() >= 1 && data.actionPlan.size() <= 8000 &&
+        data.citations is string && data.citations.size() <= 6000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidFinanceTransaction(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.accountType in ['PERSONAL', 'BUSINESS'] &&
+        data.txType in ['INCOME', 'EXPENSE'] &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+        data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+        data.entryDate is string && data.entryDate.size() >= 4 && data.entryDate.size() <= 32 &&
+        data.approvedByUser is bool && data.approvedByUser == true &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAutomationTask(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+        data.scheduledEpochMs is int && data.scheduledEpochMs >= 0 &&
+        data.repeatDaily is bool &&
+        data.enabled is bool &&
+        data.lastStatus is string && data.lastStatus.size() >= 1 && data.lastStatus.size() <= 200 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 120 &&
+        data.team is string && data.team.size() >= 1 && data.team.size() <= 80 &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 1000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'instagramConnected', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'backendUrl', 'instagramHandle', 'instagramConnected', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'backendUrl', 'instagramHandle', 'instagramConnected', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /assistant_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'role', 'text', 'language', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'role', 'text', 'language', 'createdAt']) &&
+          isValidAssistantMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /video_jobs/{jobId} {
+        allow get: if isOwner(userId) && isValidId(jobId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(jobId) &&
+          incoming().keys().hasAll(['userId', 'batchId', 'prompt', 'aspectRatio', 'durationSec', 'resolution', 'mode', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'batchId', 'prompt', 'aspectRatio', 'durationSec', 'resolution', 'mode', 'status', 'hindiScript', 'scenesSummary', 'audioCue', 'videoUrl', 'errorMessage', 'createdAt', 'updatedAt']) &&
+          isValidVideoJob(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(jobId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidVideoJob(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'hindiScript', 'scenesSummary', 'audioCue', 'videoUrl', 'errorMessage', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(jobId);
+      }
+
+      match /content_calendar/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(itemId) &&
+          incoming().keys().hasAll(['userId', 'title', 'hook', 'caption', 'hashtags', 'scheduledIso', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'hook', 'script', 'caption', 'hashtags', 'scheduledIso', 'status', 'createdAt', 'updatedAt']) &&
+          isValidCalendarItem(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(itemId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidCalendarItem(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'hook', 'script', 'caption', 'hashtags', 'scheduledIso', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /research_reports/{reportId} {
+        allow get: if isOwner(userId) && isValidId(reportId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(reportId) &&
+          incoming().keys().hasAll(['userId', 'topic', 'executiveSummary', 'findings', 'actionPlan', 'citations', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'topic', 'executiveSummary', 'findings', 'actionPlan', 'citations', 'createdAt']) &&
+          isValidResearchReport(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(reportId);
+      }
+
+      match /finance_transactions/{txId} {
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(txId) &&
+          incoming().keys().hasAll(['userId', 'accountType', 'txType', 'category', 'amount', 'entryDate', 'approvedByUser', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'accountType', 'txType', 'category', 'amount', 'note', 'entryDate', 'approvedByUser', 'createdAt', 'updatedAt']) &&
+          isValidFinanceTransaction(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(txId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidFinanceTransaction(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['accountType', 'txType', 'category', 'amount', 'note', 'entryDate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      match /automation_tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) &&
+          incoming().keys().hasAll(['userId', 'title', 'scheduledEpochMs', 'repeatDaily', 'enabled', 'lastStatus', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'description', 'scheduledEpochMs', 'repeatDaily', 'enabled', 'lastStatus', 'createdAt', 'updatedAt']) &&
+          isValidAutomationTask(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(taskId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidAutomationTask(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'scheduledEpochMs', 'repeatDaily', 'enabled', 'lastStatus', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+          incoming().keys().hasAll(['userId', 'action', 'team', 'detail', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'action', 'team', 'detail', 'createdAt']) &&
+          isValidAuditLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

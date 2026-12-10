@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">AITrendPilot</string>
+    <string name="tagline_subtitle">OnePlus Obsidian AI Command Suite</string>
+
+    <!-- Navigation -->
+    <string name="nav_hub">Hub</string>
+    <string name="nav_assistant">Assistant</string>
+    <string name="nav_studio">AI Studio</string>
+    <string name="nav_teams">Teams</string>
+    <string name="nav_security">Security</string>
+
+    <!-- Auth -->
+    <string name="auth_headline">AITrendPilot</string>
+    <string name="auth_subhead">Six specialized AI teams, real-time cloud sync, Hindi voice assistant, and verified security — engineered in Obsidian &amp; Crimson.</string>
+    <string name="btn_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Authenticating with Google…</string>
+    <string name="auth_security_note">Zero hardcoded API keys • App Check protected • Encrypted session</string>
+
+    <!-- Teams -->
+    <string name="team_assistant">Personal Assistant</string>
+    <string name="team_assistant_desc">Hindi voice &amp; text AI companion</string>
+    <string name="team_video">AI Video Team</string>
+    <string name="team_video_desc">Prompt-to-Reel 9:16 pipeline</string>
+    <string name="team_instagram">Instagram Team</string>
+    <string name="team_instagram_desc">Hooks, scripts, calendar &amp; API</string>
+    <string name="team_research">Research Team</string>
+    <string name="team_research_desc">Structured reports &amp; citations</string>
+    <string name="team_finance">Finance Team</string>
+    <string name="team_finance_desc">Personal &amp; business P&amp;L ledger</string>
+    <string name="team_automation">Automation Team</string>
+    <string name="team_automation_desc">Scheduled jobs &amp; alerts</string>
+
+    <!-- Common Actions & States -->
+    <string name="action_retry">Retry</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_approve">Approve &amp; Record</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_export_pdf">Export PDF</string>
+    <string name="action_export_json">Export My Data (JSON)</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="status_unavailable">Provider Unavailable</string>
+</resources>

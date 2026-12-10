@@ -1,11 +1,44 @@
-<div align="center">
+# AITrendPilot — Production Android AI Assistant
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**AITrendPilot** is an Obsidian & Crimson OnePlus-styled Android AI Command Suite built in Kotlin, Jetpack Compose, Material 3, MVVM + Clean Architecture.
 
-  <h1>Built with AI Studio</h2>
+## Architecture Overview
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Android App (`app/`)**:
+  - **Authentication**: Google Sign-In via Jetpack Credential Manager + Firebase Auth (`GetSignInWithGoogleOption`).
+  - **Cloud Persistence**: Firebase Firestore with strict per-user zero-trust security rules (`firestore.rules`) covering all user-scoped collections and an immutable audit log.
+  - **AI Engine**: Firebase AI Logic (`gemini-4-hydrogen` + `gemini-3.5-flash-lite` automatic failover + `gemini-nano-banana-2.1` storyboard frame generation) protected by Firebase App Check.
+  - **AI Teams**:
+    1. **Personal Assistant**: Hindi (`hi-IN`) & English (`en-IN`) voice (`SpeechRecognizer` + `TextToSpeech`) and streaming text conversation.
+    2. **AI Video Team**: 9:16 Instagram Reels pipeline (7s, 15s, 30s, 60s; 1080p & provider-gated 4K; Review Mode & Full Auto; Batch 1–5; Gemini script/scene/audio breakdown + HTTPS render backend dispatch).
+    3. **Instagram Team**: Trending hooks, scripts, captions, hashtags, Content Calendar, and Official Meta Graph API connection/publishing/analytics.
+    4. **Research Team**: Structured executive summaries, findings, action plans, and source citations.
+    5. **Finance Team**: Separate Personal & Business accounts, Income/Expense ledger, P&L calculation, mandatory user approval before recording any transaction, AI ledger insights, and native CSV & PDF export.
+    6. **Automation Team**: Low-battery `AlarmManager` job scheduling + notifications (`POST_NOTIFICATIONS`) + AI natural-language scheduler.
+  - **Security & Privacy**: Zero hardcoded API keys, HTTPS-only backend client, immutable Audit Log, Full JSON Data Export, and Account Deletion.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **PostgreSQL HTTPS Backend (`backend/`)**:
+  - Express + TypeScript + PostgreSQL (`schema.sql`) + Firebase ID token verification + AES-256-GCM secret encryption + Video Provider proxy + Official Meta Graph API OAuth routes.
 
-</div>
+## Setup Instructions
+
+### 1. Android App
+1. Open the project in Android Studio (or build via CLI).
+2. Firebase AI Logic, App Check, Firestore, and Google Sign-In are pre-wired in `app/google-services.json` and `app/src/main/res/values/firebase_applet_config.xml`.
+3. Build & test:
+   ```bash
+   ./gradlew :app:testDebugUnitTest
+   ./gradlew :app:assembleDebug
+   ```
+
+### 2. PostgreSQL HTTPS Backend (for MP4 Video Rendering & Official Instagram Graph API)
+1. Provision a PostgreSQL 15+ database and apply `backend/schema.sql`:
+   ```bash
+   psql "$DATABASE_URL" -f backend/schema.sql
+   ```
+2. Copy `backend/.env.example` to `backend/.env` and set server-side secrets (`DATABASE_URL`, `SECRETS_ENCRYPTION_KEY`, `VIDEO_PROVIDER_API_URL`, `VIDEO_PROVIDER_API_KEY`, `META_APP_ID`, `META_APP_SECRET`).
+3. Deploy `backend/Dockerfile` behind TLS/HTTPS (e.g., Cloud Run / Fly.io / Nginx TLS).
+4. In the AITrendPilot Android app, open **Security** -> **PostgreSQL & Render HTTPS Backend** and save your `https://...` URL.
+
+### 3. GitHub Actions CI
+Push to `main` or `master` to trigger `.github/workflows/android-ci.yml`, which executes `:app:testDebugUnitTest`, compiles `:app:assembleDebug`, and publishes the APK artifact.
