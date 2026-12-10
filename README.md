@@ -40,5 +40,13 @@
 3. Deploy `backend/Dockerfile` behind TLS/HTTPS (e.g., Cloud Run / Fly.io / Nginx TLS).
 4. In the AITrendPilot Android app, open **Security** -> **PostgreSQL & Render HTTPS Backend** and save your `https://...` URL.
 
-### 3. GitHub Actions CI
-Push to `main` or `master` to trigger `.github/workflows/android-ci.yml`, which executes `:app:testDebugUnitTest`, compiles `:app:assembleDebug`, and publishes the APK artifact.
+### 3. GitHub Actions CI & APK Download
+Push to `main` or `master` (or trigger manually via **Actions -> AITrendPilot Android CI -> Run workflow**) to execute `.github/workflows/android-ci.yml`:
+1. Sets up JDK 17, Android SDK, and Gradle 9.3.1 (auto-generating the Gradle wrapper if missing and restoring `debug.keystore` from `debug.keystore.base64`).
+2. Validates Gradle configuration, runs `:app:testDebugUnitTest`, and compiles `:app:assembleDebug`.
+3. Uploads `AITrendPilot-debug-apk` (`app/build/outputs/apk/debug/app-debug.apk`) as a downloadable artifact.
+
+**APK डाउनलोड और इंस्टॉल करने के निर्देश (Hindi):**
+1. GitHub पर अपने repository के **Actions** टैब में जाएँ और सबसे ऊपर वाले हरे (Successful) **AITrendPilot Android CI** रन पर क्लिक करें।
+2. नीचे **Artifacts** सेक्शन से **AITrendPilot-debug-apk** डाउनलोड करें और ZIP को अनज़िप करके `app-debug.apk` निकालें।
+3. अपने Android फोन (जैसे vivo X300) पर `app-debug.apk` पर टैप करें, यदि अनुमति माँगी जाए तो **Install unknown apps** को अनुमति दें और **Install** दबाएँ।
